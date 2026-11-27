@@ -1,5 +1,11 @@
 # Giai đoạn 1 – Chứng minh năng lực: Model chạy trên Mac Mini M2 cần đạt được gì
 
+> **Các quyết định đã thay thế (cập nhật sau review 01, xem [README → Quyết định đã chốt](../../README.md#quyết-định-đã-chốt)).**
+> - A1 xác nhận: Mac Mini M2 8GB. A5 bị thay: **tiếng Việt là bắt buộc** ở phase 1.
+> - Mục 2.4 bị thay: **giữ Omni ở phase 1 dưới dạng adapter** trên model ~1B (≤ ~20% compute, cắt đầu tiên nếu trễ).
+> - Mục 4 liệt kê cổng G1–G8; **G9–G11** nằm ở tài liệu ngân sách mục 5.4. G3 được thay bằng quy trình đăng ký trước trong [`docs/pretrain/scaling-prediction.md`](../pretrain/scaling-prediction.md).
+> - Thang 20M/60M/150M của Track A được thay bằng S1–S5 ([`docs/pretrain/track-a-recipe.md`](../pretrain/track-a-recipe.md)). Số 8139881 chỉ để minh họa; G5 đo trên các số sinh mới.
+
 **Đối tượng đọc:** nhóm sáng lập và những người sẽ duyệt hardware cho giai đoạn tiếp theo.
 **Câu hỏi:** trong phase này cần chứng minh model có tiềm năng và nhóm làm chủ công nghệ, để kêu gọi hardware cho các giai đoạn sau. Model chạy trên Mac Mini M2 cần đạt được điều gì?
 **Trả lời ngắn:** model trên Mac Mini không cần ấn tượng về điểm số tuyệt đối. Nó cần là *bằng chứng thuyết phục* cho bốn điều: (1) nhóm tự train được language model from scratch và dự đoán được nó sẽ scale ra sao; (2) nhóm post-train được để model cải thiện đo lường được trên các task có thể kiểm chứng; (3) mọi con số đưa ra đều đáng tin (khoảng tin cậy, nhiều seed, kiểm tra contamination, harness đóng băng phiên bản); và (4) toàn bộ vòng train → quantise → chạy local → evaluate đã chạy trơn tru end-to-end, để hardware mới đổ thẳng vào model lớn hơn chứ không phải vào việc dựng hạ tầng. Mục 4 biến điều này thành tám cổng đạt/không đạt.

@@ -1,3 +1,5 @@
+import pytest
+
 from vifm.budget.cost_model import (
     GOODPUT, a100_hours, measure_mfu, rent_vs_buy, scenario_total, train_flops, variance_bridge,
 )
@@ -8,12 +10,20 @@ def test_150m_rung_is_about_six_a100_hours():
     assert 5.9 < a100_hours(train_flops(150e6, 3e9)) < 6.1
 
 
-def test_base_scenario_matches_budget_doc():
+def test_base_scenario_matches_review01_budget():
+    # Budget doc v1 had 89.3 useful h / US$164 (Pro); review 01 §3.4 redesigns Track A -> 101.0 h.
     pro = scenario_total("base", GOODPUT["pro"])
-    assert abs(pro["useful_h"] - 89.3) < 0.1
-    assert round(pro["cu"]) == 1643 and round(pro["usd"]) == 164
-    pro_plus = scenario_total("base", GOODPUT["pro_plus"])
-    assert round(pro_plus["usd"]) == 145
+    assert abs(pro["useful_h"] - 101.0) < 0.1
+    assert round(pro["usd"]) == 186
+    assert round(scenario_total("base", GOODPUT["pro_plus"])["usd"]) == 164
+
+
+def test_attention_inclusive_flops():
+    from vifm.budget.cost_model import flops_per_token, measure_mfu_from_flops
+    s5 = flops_per_token(14, 896)
+    assert abs(s5 - 1.14e9) < 0.01e9
+    assert s5 / (6 * (12 * 14 * 896 ** 2 + 32768 * 896)) == pytest.approx(1.156, abs=0.01)  # +16% (review table)
+    assert measure_mfu_from_flops(s5, 110e3, "A100") == pytest.approx(0.40, abs=0.01)
 
 
 def test_variance_bridge_example():

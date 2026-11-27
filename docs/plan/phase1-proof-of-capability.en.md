@@ -1,5 +1,11 @@
 # Phase 1 Proof-of-Capability: What the Mac Mini M2 Model Must Achieve
 
+> **Superseded decisions (updated after review 01, see [README → Decisions fixed](../../README.md#quyết-định-đã-chốt)).**
+> - A1 confirmed: 8 GB Mac Mini M2. A5 overridden: **Vietnamese is required** in phase 1.
+> - §2.4 overridden: **Omni stays in phase 1 as adapters** on the ~1B model (≤ ~20% of compute, first cut if gates slip).
+> - §4 lists gates G1–G8; **G9–G11** are in the budget doc §5.4. G3 is replaced by the pre-registered protocol in [`docs/pretrain/scaling-prediction.md`](../pretrain/scaling-prediction.md).
+> - Track A ladder 20M/60M/150M is replaced by S1–S5 ([`docs/pretrain/track-a-recipe.md`](../pretrain/track-a-recipe.md)). 8139881 is illustrative only; G5 is measured on freshly generated numbers.
+
 **Audience:** founding team and the people who will approve hardware for the next phase.
 **Question asked:** in this phase we must show the model has potential and that the team has mastered the technology, so that we can raise hardware for later phases. What must the model running on a Mac Mini M2 achieve?
 **Short answer:** the Mac Mini model is not supposed to be impressive in absolute terms. It is supposed to be *convincing evidence* of four things: (1) the team can train a language model from scratch and predict how it will scale; (2) the team can post-train it so that it measurably improves on verifiable tasks; (3) the measurement behind every claim is trustworthy (confidence intervals, seeds, contamination checks, a frozen harness); and (4) the full loop of train → quantise → run locally → evaluate already works end to end, so more hardware converts directly into a bigger model rather than into infrastructure work. Section 4 turns this into eight pass/fail gates.

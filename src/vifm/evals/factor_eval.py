@@ -12,6 +12,7 @@ import argparse
 import json
 import random
 import re
+from collections import Counter
 from dataclasses import asdict, dataclass
 
 import numpy as np
@@ -32,7 +33,7 @@ class Item:
         if lang == "vi":
             q = {
                 "largest_prime_factor": f"Ước nguyên tố lớn nhất của {self.n} là gì?",
-                "is_prime": f"{self.n} có phải là số nguyên tố không? Trả lời yes hoặc no.",
+                "is_prime": f"{self.n} có phải là số nguyên tố không? Trả lời có hoặc không.",
                 "factorization": f"Phân tích {self.n} ra thừa số nguyên tố.",
             }[self.kind]
             return q + " Ghi đáp án cuối cùng trong \\boxed{}."
@@ -127,12 +128,31 @@ def make_divisibility_probe(n: int = 200, seed: int = 7) -> list[dict]:
     return out
 
 
-_BOXED = re.compile(r"\\boxed\{([^{}]*)\}")
-_FINAL = re.compile(r"final answer\s*[:=]?\s*([^\n]+)", re.IGNORECASE)
+# One nesting level so 2^{3} is captured (review 01, F6).
+_BOXED = re.compile(r"\\boxed\{((?:[^{}]|\{[^{}]*\})*)\}")
+_FINAL = re.compile(r"(?:final answer|đáp án cuối cùng|đáp án)\s*[:=]?\s*([^\n]+)", re.IGNORECASE)
+_YES, _NO = {"yes", "có", "đúng", "phải"}, {"no", "không", "sai"}
 
 
 def _normalise(s: str) -> str:
-    s = s.strip().lower().replace(" ", "").replace("×", "*").replace("·", "*").rstrip(".")
+    """Canonical answer: thousands separators dropped (5.003 / 5,003), vi/en yes-no mapped,
+    factorisations made order-insensitive with exponents merged."""
+    s = s.strip().lower().replace(" ", "").replace("×", "*").replace("·", "*").replace("\\times", "*")
+    s = s.replace("{", "").replace("}", "").rstrip(".")
+    if re.fullmatch(r"\d{1,3}([.,]\d{3})+", s):
+        s = re.sub(r"[.,]", "", s)
+    if s in _YES:
+        return "yes"
+    if s in _NO:
+        return "no"
+    if "*" in s or "^" in s:
+        c: Counter = Counter()
+        for part in s.split("*"):
+            p, _, e = part.partition("^")
+            if not p.isdigit() or (e and not e.isdigit()):
+                return s
+            c[int(p)] += int(e or 1)
+        return "*".join(f"{p}^{e}" if e > 1 else str(p) for p, e in sorted(c.items()))
     return s
 
 

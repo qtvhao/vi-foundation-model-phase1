@@ -19,16 +19,31 @@ BUFFER = 0.15                                          # reruns and failed exper
 
 
 def train_flops(params: float, tokens: float) -> float:
-    """Dense-transformer rule of thumb: 6 x N x D."""
+    """Dense-transformer rule of thumb: 6 x N x D. Underestimates by 13-20% at Track A sizes
+    because it omits attention; prefer flops_per_token() (review 01, F4)."""
     return 6.0 * params * tokens
+
+
+def flops_per_token(n_layer: int, d_model: int, vocab: int = 32768, seq_len: int = 2048, causal: bool = True) -> float:
+    """6*N_total (N_total = 12*L*d^2 + tied V*d) + attention matmuls 12*L*T*d (halved for causal kernels).
+
+    Same formula as vifm.pretrain.model.train_flops_per_token, kept torch-free here.
+    """
+    n_total = 12 * n_layer * d_model ** 2 + vocab * d_model
+    return 6 * n_total + 12 * n_layer * seq_len * d_model * (0.5 if causal else 1.0)
 
 
 def a100_hours(flops: float, mfu: float = MFU["A100"]) -> float:
     return flops / (PEAK["A100"] * mfu * 3600)
 
 
+def measure_mfu_from_flops(flops_per_tok: float, tokens_per_second: float, gpu: str) -> float:
+    """MFU = flops_per_token x tokens/s / peak. Use with flops_per_token() for honest numbers."""
+    return flops_per_tok * tokens_per_second / PEAK[gpu]
+
+
 def measure_mfu(params: float, tokens_per_second: float, gpu: str) -> float:
-    """MFU = achieved model FLOP/s / peak FLOP/s. Feed it tokens/s from your first 500 steps."""
+    """Deprecated: 6N approximation (no attention). Kept for backwards compatibility."""
     return train_flops(params, tokens_per_second) / PEAK[gpu]
 
 
@@ -38,17 +53,17 @@ class Job:
     hours: dict  # scenario -> useful A100-hours (before goodput and buffer)
 
 
-def _ladder(extra: float) -> float:
-    return a100_hours(train_flops(20e6, 0.4e9) + train_flops(60e6, 1.2e9)) + extra
-
-
+# Track A redesigned by review 01 §3 (S1-S5 ladder, LR sweep, seed noise floor, pre-registered S5).
+# Hours use attention-inclusive FLOPs at 40% MFU; replace with E0 measurements.
+_ALL = ("lean", "base", "stretch")
 JOBS = [
-    Job("A: smoke + 20M/60M ladder", {"lean": _ladder(1), "base": _ladder(2), "stretch": _ladder(3)}),
-    Job("A: 150M x 3B tokens (predicted rung)", {s: a100_hours(train_flops(150e6, 3e9)) for s in ("lean", "base", "stretch")}),
-    Job("A: 400M x 8B tokens", {"lean": 0.0, "base": 0.0, "stretch": a100_hours(train_flops(400e6, 8e9))}),
-    Job("A: Vietnamese-share ablation at 60M", {"lean": a100_hours(2 * train_flops(60e6, 1.2e9)),
-                                                "base": a100_hours(4 * train_flops(60e6, 1.2e9)),
-                                                "stretch": a100_hours(4 * train_flops(60e6, 1.2e9))}),
+    Job("A: smoke and debugging", {s: 2.0 for s in _ALL}),
+    Job("A: E2 LR sweep S1x3, S2x3, S3x2 (best runs double as ladder points)", {s: 5.3 for s in _ALL}),
+    Job("A: E3 S4 run + WSD cool-down branches on S1-S4", {s: 4.7 for s in _ALL}),
+    Job("A: E7 second seeds of S2 and S3 (noise floor)", {s: 2.1 for s in _ALL}),
+    Job("A: E4 S5 pre-registered predicted rung (164M x 3.28B)", {s: 8.3 for s in _ALL}),
+    Job("A: E5 Vietnamese-share ablation at S2", {"lean": 1.1, "base": 2.2, "stretch": 2.2}),
+    Job("A: S6 stretch rung (356M x 7.13B, rented VM)", {"lean": 0.0, "base": 0.0, "stretch": 38.4}),
     Job("B: Vietnamese continued pretraining of ~1B base", {"lean": a100_hours(train_flops(1e9, 0.5e9)),
                                                             "base": a100_hours(train_flops(1e9, 1e9)),
                                                             "stretch": a100_hours(train_flops(1e9, 2e9))}),

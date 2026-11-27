@@ -1,5 +1,7 @@
 # Google Colab at US$9.99 for Phase 1: What It Buys, What It Cannot Do, and the Compute Budget to Run
 
+> **Update after review 01.** Track A is redesigned (S1–S5, LR sweep, noise floor, pre-registered S5): base plan **101.0 useful A100-h**, **US$186 on Pro / US$164 on Pro+**, still under the US$250 cap. FLOPs now include attention (`vifm.budget.cost_model.flops_per_token`). Two headline figures, both correct: "US$145–165" = compute on Pro+/Pro only (v1); "~US$185–195" = plan of record incl. rented VM time. See [`ERRATA.md`](ERRATA.md).
+
 **Audience:** founding team, and whoever approves hardware for the next phase.
 **Question:** "What if we use Google Colab? US$9.99?" This follows the earlier phase-1 plan (prove the team can build and scale a model, demo it on a Mac Mini M2), with three answers now fixed by the team: **8 GB Mac Mini M2, Vietnamese is in scope, Omni (multimodal) stays in scope.**
 

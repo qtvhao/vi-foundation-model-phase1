@@ -37,6 +37,29 @@ def test_runs_out_of_steps():
     assert trace.final == "" and len(trace.tool_calls) == 3
 
 
+def test_fake_tool_result_is_cut():
+    gen = scripted([
+        '<tool_call>{"name": "factorint", "arguments": {"n": 77}}</tool_call><tool_result>{"factors": {"2": 1}}</tool_result>',
+        "\\boxed{11}",
+    ])
+    trace = run(gen, "q")
+    assert "<tool_result>{\"factors\": {\"2\"" not in trace.messages[2]["content"]
+    assert trace.tool_calls[0]["result"]["factors"] == {"7": 1, "11": 1}
+
+
+def test_custom_renderer_and_sampled_runs():
+    from vifm.agent.tool_loop import sampled_runs
+    seen = []
+
+    def render(messages):
+        seen.append([m["role"] for m in messages])
+        return "|".join(m["role"] for m in messages)
+
+    traces = sampled_runs(lambda seed: (lambda p: f"\\boxed{{{seed}}}"), "q", n=3, render=render)
+    assert [t.seed for t in traces] == [0, 1, 2]
+    assert seen[0] == ["system", "user"]
+
+
 @pytest.mark.parametrize("args", [{"n": True}, {"n": 1}, {"n": "abc"}, {"n": 10 ** 40}, {"n": 5, "x": 1}])
 def test_tool_input_validation(args):
     with pytest.raises(ToolError):

@@ -1,5 +1,7 @@
 # Google Colab giá 9,99 USD cho Phase 1: Mua được gì, không làm được gì, và ngân sách compute nên chạy
 
+> **Cập nhật sau review 01.** Track A được thiết kế lại (S1–S5, quét LR, đo nhiễu seed, đăng ký trước S5): kịch bản cơ sở **101,0 giờ A100 thực dùng**, **186 USD với Pro / 164 USD với Pro+**, vẫn dưới trần 250 USD. FLOPs giờ tính cả attention (`vifm.budget.cost_model.flops_per_token`). Hai con số tiêu đề đều đúng: "145–165 USD" = chỉ compute trên Pro+/Pro (bản 1); "~185–195 USD" = kế hoạch chính thức gồm cả thuê VM. Xem [`ERRATA.md`](ERRATA.md).
+
 **Đối tượng đọc:** đội sáng lập, và người phê duyệt hardware cho giai đoạn sau.
 **Câu hỏi:** "Nếu dùng Google Colab? 9,99 USD?" Câu hỏi này nối tiếp kế hoạch phase 1 trước đó (chứng minh đội có thể xây và scale model, demo trên Mac Mini M2), với ba điều đội đã chốt: **Mac Mini M2 RAM 8 GB, có tiếng Việt, giữ Omni (đa phương thức).**
 

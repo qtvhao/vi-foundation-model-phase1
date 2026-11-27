@@ -49,6 +49,25 @@ def test_grade_rules():
     assert grade("\\boxed{1627 * 5003}", "1627*5003") == 1
 
 
+import pytest
+
+
+@pytest.mark.parametrize("output,answer", [
+    ("\\boxed{5003*1627}", "1627*5003"),      # factor order
+    ("\\boxed{2^{3}*3}", "2^3*3"),            # nested braces
+    ("\\boxed{5.003}", "5003"),               # Vietnamese thousands separator
+    ("\\boxed{không}", "no"),                 # Vietnamese yes/no
+    ("Đáp án: 5003", "5003"),                 # Vietnamese final-answer marker
+    ("\\boxed{2*2*2*3}", "2^3*3"),            # repeated factors merged
+])
+def test_grade_review01_f6_cases(output, answer):
+    assert grade(output, answer) == 1
+
+
+def test_grade_still_rejects_conflicts_vi():
+    assert grade("\\boxed{1627} hoặc \\boxed{5003}", "5003") == 0
+
+
 def test_prompts_vi():
     it = Item(n=8139881, digits=7, kind="largest_prime_factor", answer="5003")
     assert "8139881" in it.prompt("vi") and "\\boxed{}" in it.prompt("vi")
