@@ -49,11 +49,11 @@ Với cách chia này, rủi ro của người hỗ trợ chỉ giới hạn ở
 3. **Cố vấn** 30 phút mỗi tháng ở một trong các mảng: pre-training, RL, đánh giá mô hình, interpretability, dữ liệu tiếng Việt.
 
 **Đổi lại**
-- Toàn bộ code, config, log và kết quả công khai trên [GitHub / Hugging Face].
+- Toàn bộ code, config, log và kết quả công khai trên GitHub: https://github.com/qtvhao/vi-foundation-model-phase1
 - Báo cáo tiến độ và chi phí hằng tháng gửi người hỗ trợ.
 - Ghi công rõ ràng trong model card và mọi bài công bố.
 
-Kế hoạch chi tiết (tiêu chí đánh giá, mô hình chi phí, lộ trình theo tháng): [link tài liệu].
+Kế hoạch chi tiết (tiêu chí đánh giá, mô hình chi phí, lộ trình theo tháng) và code đã chạy được (bộ eval kiểm chứng tự động, vòng lặp gọi tool, mô hình chi phí, 22 test): https://github.com/qtvhao/vi-foundation-model-phase1
 
 Anh chị quan tâm xin để lại bình luận hoặc nhắn tin trực tiếp. Em xin cảm ơn đã dành thời gian đọc.
 
