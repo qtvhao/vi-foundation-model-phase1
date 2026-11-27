@@ -1,0 +1,7 @@
+Mô hình ngôn ngữ nhỏ có thể chạy trên máy tính cá nhân nếu được lượng tử hóa hợp lý.
+Để đánh giá một mô hình, chúng ta cần bộ câu hỏi kiểm tra tự động, khoảng tin cậy và nhiều lần chạy với các hạt giống ngẫu nhiên khác nhau.
+Số 8139881 bằng 1627 nhân 5003, và cả hai thừa số đều là số nguyên tố.
+Một mô hình biết gọi công cụ tính toán sẽ trả lời đúng câu hỏi này, còn một mô hình chỉ đoán sẽ thường sai.
+Dữ liệu tiếng Việt chất lượng cao, có giấy phép rõ ràng, là điều kiện cần để mô hình hiểu tiếng Việt tốt.
+Nhận dạng giọng nói tiếng Việt phải xử lý được dấu thanh, giọng vùng miền và tiếng ồn xung quanh.
+Kế hoạch này chia ngân sách tính toán thành từng đợt, và chỉ mở đợt tiếp theo khi đợt trước đạt tiêu chí đã công bố.
